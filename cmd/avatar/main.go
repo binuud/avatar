@@ -18,6 +18,7 @@ import (
 	"github.com/binuud/avatar-conscious/pkg/bootstrap"
 	"github.com/binuud/avatar-conscious/pkg/servers"
 	"github.com/binuud/avatar-conscious/pkg/servers/avatarServer"
+	"github.com/binuud/avatar-conscious/pkg/servers/consciousServer"
 	llmProxyServer "github.com/binuud/avatar-conscious/pkg/servers/llmProxyServer"
 	"github.com/binuud/avatar-conscious/pkg/servers/staticFileServer"
 	"github.com/binuud/avatar-conscious/pkg/utils"
@@ -161,8 +162,12 @@ func runHtppServer() {
 	httpMux := serveUI()
 	serveStaticPaths(httpMux)
 
+	// handle websockets
 	// for bidirectional stream on avatar live server
 	httpMux.HandleFunc("/api/avatar/ws", avatarServer.WebsocketHandler)
+
+	// for bidirectional stream on conscious events server
+	httpMux.HandleFunc("/api/conscious/sensorEvents/ws", consciousServer.WebsocketHandler)
 	// mqttServer.InitMQTT()
 
 	// handle llm proxt on path /llmHandler
@@ -174,7 +179,8 @@ func runHtppServer() {
 
 	// link the concious gateway server to httpmux
 	httpMux.Handle("/api/", http.StripPrefix("/api", gwMux))
-	logrus.Infof("Server directory %s -> %s", "/api/avatar/ws", "avatar control websocket")
+	logrus.Debugf("Server directory %s -> %s", "/api/avatar/ws", "avatar control websocket")
+	logrus.Debugf("Server directory %s -> %s", "/api/conscious/sensorEvents/ws", "conscious sensorEvents websocket")
 	logrus.Infof("Server directory %s -> %s", "/api/", "conscious server")
 	logrus.Infof("Server directory %s -> %s", "/api/", "metrics server")
 	logrus.Infof("Server directory %s -> %s", "/api/", "avatar store server")

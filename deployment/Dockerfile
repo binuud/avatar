@@ -59,6 +59,7 @@ ENV BUILD_VER=$BUILD_VER
 ENV BUILD_ENV="docker"
 ENV PATH="$PATH:/mcpServers/bin"
 ENV FILE_STORE_PATH="/dataVolume"
+ENV SERVABLE_DIRECTORY="/dataVolume/static"
 ENV AVATAR_STORE_DIRECTORY="/avatar-store"
 
 
@@ -67,6 +68,7 @@ COPY --from=builder /etc/passwd /etc/passwd
 COPY --from=builder /etc/group /etc/group
 
 COPY avatar-store /avatar-store
+COPY deployment/mcp-servers.config.yaml /dataVolume/configs/mcp-servers.config.yaml
 
 RUN mkdir -p /tmp/dist
 
@@ -95,5 +97,8 @@ RUN --mount=type=bind,source=dist,target=/tmp/dist \
     done
 
 # CMD ["tail", "-f", "/dev/null"]
+VOLUME ["/dataVolume", "/modelCache"]
 
-ENTRYPOINT ["/usr/local/bin/avatar"]
+## Start aavatar
+## do not use entrypoint, since I want the entry point of the base image to work
+CMD ["/usr/local/bin/avatar"]

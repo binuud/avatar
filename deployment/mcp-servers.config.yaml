@@ -1,0 +1,23 @@
+configs:
+  - uuid: 837a3363-a87d-4cbd-b4ab-a6d77081b338
+    name: astro-server
+    mcpType: MCP_TYPE_STDIO
+    command: mcp-astro
+    enabled: false
+  - uuid: e6546063-11d0-4da9-b485-15d1d396c143
+    name: mcp-greeter
+    mcpType: MCP_TYPE_STDIO
+    command: mcp-greeter
+    enabled: false
+  - uuid: e95c9eb6-40e1-4b76-b882-9cd3d0bb8db4
+    name: mcp-weather
+    mcpType: MCP_TYPE_STDIO
+    command: mcp-weather
+    enabled: false
+    authType: MCP_AUTH_TYPE_NONE
+  - uuid: c0aeacac-11d8-416a-9bf0-acd23521c330
+    name: yahoo-finance
+    mcpType: MCP_TYPE_HTTP
+    url: https://gateway.mcpservers.org/yahoo-finance/mcp
+    enabled: false
+    authType: MCP_AUTH_TYPE_NONE
