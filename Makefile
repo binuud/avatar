@@ -13,7 +13,7 @@ GITHUB_TOKEN=""
 REPO=binuud
 APP_NAME ?= avatar
 
-CONSCIOUS_SERVER_BUILD_HASH = d510aee
+CONSCIOUS_SERVER_BUILD_HASH = fddeea9
 BUILD_VER ?= v0.1.7
 DOCKER_HUB_TAG ?= $(BUILD_VER)
 
@@ -45,7 +45,7 @@ build: build-ui ## Build the avatar server binary, with embedded static html fil
 	go build -o dist/avatar cmd/avatar/main.go 
 
 build-docker: ## Build docker image - multi platform
-	docker build --no-cache  --build-arg BUILD_VER=$(BUILD_VER) $(MULTI_PLATFORM_DOCKER) -t $(REPO)/$(APP_NAME) -f deployment/Dockerfile .
+	docker build --build-arg BUILD_VER=$(BUILD_VER) $(MULTI_PLATFORM_DOCKER) -t $(REPO)/$(APP_NAME) -f deployment/Dockerfile .
 
 build-ui: ## build ui image, and copy distribution file to ./ui folder
 	cd ../avatar-dev-ui && make build
@@ -112,5 +112,8 @@ run-mock-server: ## run the mock server, mocks http get, post requests, without 
 	go run github.com/smeshkov/gomock/cmd/app@latest -mock ./mockServer/mock.json	
 
 run-docker: ## run docker container
-	docker run --rm -v ./dataVolume:/dataVolume \
+	docker volume create avatarVol
+	docker volume create modelCacheVol
+	docker run --rm --name avatar-container --mount source=avatarVol,target=/dataVolume \
+	--mount source=modelCacheVol,target=/modelCache \
   -p 9090:9090 -p 9080:9080 binuud/avatar:latest	
